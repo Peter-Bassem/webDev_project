@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings - Ticketing Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">🎟️ EventTickets</a>
+    <a href="index.html">Events</a>
+    <a href="my-bookings.html" class="active">My Bookings</a>
+    <div class="spacer"></div>
+    <span id="user-name" class="user"></span>
+  </nav>
+
+  <main class="container">
+    <h1>My Bookings</h1>
+    <p class="muted">View your booked tickets, ticket codes, and cancel confirmed bookings to return tickets to availability.</p>
+
+    <div id="bookings-list"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/my-bookings.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Details &amp; Booking</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">🎟️ EventTickets</a>
+    <a href="index.html">Events</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <div class="spacer"></div>
+    <span id="user-name" class="user"></span>
+  </nav>
+
+  <main class="container">
+    <p><a href="index.html" class="muted">&larr; Back to events</a></p>
+
+    <!-- Event header (Member C builds the real event details; we show basic info so you can see what you're booking) -->
+    <div id="event-info" class="box"></div>
+
+    <!-- =======================================================
+         MEMBER D: BOOKING PANEL (3 steps: choose -> checkout -> done)
+         ======================================================= -->
+    <div id="booking-panel" class="box">
+      <h2>Book Tickets</h2>
+
+      <!-- Used when event is cancelled or in the past -->
+      <p id="booking-closed-msg" class="error hidden"></p>
+
+      <!-- STEP 1: Pick ticket type and quantity -->
+      <div id="step-choose">
+        <table class="ticket-table">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Ticket Type</th>
+              <th>Price</th>
+              <th>Remaining</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-rows"></tbody>
+        </table>
+
+        <div class="form-group">
+          <label for="quantity-input">Quantity</label>
+          <input type="number" id="quantity-input" min="1" value="1" />
+        </div>
+
+        <p class="total">Total: <span id="total-price">0 EGP</span></p>
+        <p id="choose-error" class="error hidden"></p>
+
+        <button id="to-checkout-btn" class="btn">Proceed to Checkout</button>
+      </div>
+
+      <!-- STEP 2: Simulated Checkout (no real payment) -->
+      <div id="step-checkout" class="hidden">
+        <h3>Simulated Checkout</h3>
+
+        <div class="summary-line">
+          <span id="summary-item">Ticket</span>
+          <strong id="summary-total">0 EGP</strong>
+        </div>
+
+        <div class="notice">
+          This is a <strong>simulated checkout</strong> for the course project. Enter any name and any 16 digits below.
+        </div>
+
+        <div class="form-group">
+          <label for="card-name">Name on Card</label>
+          <input type="text" id="card-name" placeholder="Ali Attendee" />
+        </div>
+
+        <div class="form-group">
+          <label for="card-number">Card Number (16 digits)</label>
+          <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="card-expiry">Expiry (MM/YY)</label>
+            <input type="text" id="card-expiry" placeholder="08/28" maxlength="5" />
+          </div>
+          <div class="form-group">
+            <label for="card-cvv">CVV (3 digits)</label>
+            <input type="text" id="card-cvv" placeholder="123" maxlength="3" />
+          </div>
+        </div>
+
+        <p id="checkout-error" class="error hidden"></p>
+
+        <div class="btn-row">
+          <button id="back-to-choose-btn" type="button" class="btn btn-secondary">Back</button>
+          <button id="confirm-pay-btn" type="button" class="btn">Confirm &amp; Pay</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Booking Confirmed + Unique Ticket Code -->
+      <div id="step-done" class="confirmation hidden">
+        <div class="check">✅</div>
+        <h3>Booking Confirmed!</h3>
+        <p>Keep your unique ticket code for check-in at the venue:</p>
+        <p id="confirmed-code" class="ticket-code">TKT-00000000</p>
+
+        <div class="btn-row">
+          <a href="my-bookings.html" class="btn">View My Bookings</a>
+          <button id="book-another-btn" type="button" class="btn btn-secondary">Book More Tickets</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/booking.js"></script>
+</body>
+</html>
