@@ -1,6 +1,10 @@
-/* Member D — Styles for BookingPanelStub.jsx and MyBookings.jsx
-   Matches EventHub's palette in src/index.css without editing shared CSS files */
+/* =========================================================
+   Member D — Styles for BookingPanel.jsx and MyBookings.jsx
+   Matches EventHub's colors from src/index.css without editing
+   any shared CSS files.
+   ========================================================= */
 
+/* ---------- Booking Panel Container ---------- */
 .booking-panel {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
@@ -12,6 +16,11 @@
   color: #0f172a;
 }
 
+.booking-muted-text {
+  color: #64748b;
+}
+
+/* ---------- Ticket Selection Table ---------- */
 .ticket-table {
   width: 100%;
   border-collapse: collapse;
@@ -51,6 +60,23 @@
   font-weight: 600;
 }
 
+/* ---------- Login Prompt & Quantity Controls ---------- */
+.login-prompt-box {
+  background: #eef2ff;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.login-prompt-text {
+  font-size: 0.92rem;
+  color: #3730a3;
+}
+
 .booking-controls-row {
   display: flex;
   flex-wrap: wrap;
@@ -65,12 +91,19 @@
   margin-bottom: 0;
 }
 
+.booking-total-group {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
 .booking-total {
   font-size: 1.15rem;
   font-weight: 700;
   color: #1e1b4b;
 }
 
+/* ---------- Simulated Checkout ---------- */
 .checkout-summary {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -80,6 +113,11 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+}
+
+.checkout-summary-price {
+  font-size: 1.1rem;
+  color: #1e1b4b;
 }
 
 .sim-notice {
@@ -98,11 +136,16 @@
   gap: 0.85rem;
 }
 
+/* ---------- Buttons ---------- */
 .btn-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1rem;
+}
+
+.btn-row-center {
+  justify-content: center;
 }
 
 .btn-danger {
@@ -119,12 +162,24 @@
   cursor: not-allowed;
 }
 
+/* ---------- Confirmation Screen ---------- */
 .booking-success-box {
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   border-radius: 10px;
   padding: 1.5rem;
   text-align: center;
+}
+
+.booking-success-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.booking-success-subtext {
+  color: #475569;
+  font-size: 0.92rem;
+  margin-top: 0.25rem;
 }
 
 .ticket-code-badge {
@@ -150,7 +205,26 @@
   font-size: 0.88rem;
 }
 
-/* My Bookings list */
+/* ---------- My Bookings Page ---------- */
+.my-bookings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.my-bookings-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #64748b;
+}
+
+.my-bookings-empty p {
+  margin-bottom: 1rem;
+}
+
 .booking-item {
   display: flex;
   justify-content: space-between;
@@ -166,6 +240,33 @@
 .booking-item-cancelled {
   opacity: 0.68;
   background: #f8fafc;
+}
+
+.booking-item-title {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+}
+
+.booking-item-title a {
+  color: #1e1b4b;
+}
+
+.booking-item-meta {
+  font-size: 0.86rem;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+}
+
+.booking-item-details {
+  font-size: 0.92rem;
+  margin-bottom: 0.4rem;
+}
+
+.booking-item-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .status-badge {
@@ -193,6 +294,7 @@
   color: #334155;
 }
 
+/* ---------- Mobile Responsive ---------- */
 @media (max-width: 640px) {
   .booking-item {
     flex-direction: column;

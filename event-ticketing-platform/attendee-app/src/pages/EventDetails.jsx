@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../services/api";
-import BookingPanelStub from "../components/BookingPanelStub";
+import BookingPanel from "../components/BookingPanel";
 import FlagButtonStub from "../components/FlagButtonStub";
 
 export default function EventDetails() {
@@ -32,7 +32,7 @@ export default function EventDetails() {
         </p>
         <p>{event.description}</p>
 
-        <BookingPanelStub event={event} ticketTypes={event.ticketTypes} onBookingSuccess={loadEvent} />
+        <BookingPanel event={event} ticketTypes={event.ticketTypes} onBookingSuccess={loadEvent} />
         <FlagButtonStub event={event} />
       </div>
 

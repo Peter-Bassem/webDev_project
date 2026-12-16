@@ -25,7 +25,7 @@ event-ticketing-platform/
 │   └── package.json
 ├── attendee-app/           # React (Vite) frontend for Event Attendees
 │   ├── src/
-│   │   ├── components/     # Navbar, ProtectedRoute, BookingPanelStub (D), FlagButtonStub (E)
+│   │   ├── components/     # Navbar, ProtectedRoute, BookingPanel (D), FlagButtonStub (E)
 │   │   ├── context/        # AuthContext (with Dev Login Bypass toggle)
 │   │   ├── pages/          # Login, Register, EventsList, EventDetails, MyBookings
 │   │   └── services/       # Axios API client
