@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
+const TicketType = require("../models/TicketType");
 const { authenticate, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -39,8 +40,111 @@ router.get("/event/:eventId", authenticate, requireRole("organizer"), async (req
   }
 });
 
-// TODO (Member D): POST /api/bookings (atomic capacity check + booking creation)
-// TODO (Member D): PATCH /api/bookings/:id/cancel (restore ticket availability)
+// =========================================================
+// Member D: POST /api/bookings (Book tickets + Atomic Capacity Rule)
+// Body: { ticketTypeId, quantity }
+// =========================================================
+router.post("/", authenticate, requireRole("attendee"), async (req, res) => {
+  try {
+    const { ticketTypeId } = req.body;
+    const quantity = Number(req.body.quantity);
+
+    // Step 1: Validate input
+    if (!mongoose.isValidObjectId(ticketTypeId)) {
+      return res.status(400).json({ message: "Invalid ticket type id" });
+    }
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return res.status(400).json({ message: "Quantity must be a whole number of at least 1" });
+    }
+
+    // Step 2: Check that the ticket tier and its event exist and can be booked
+    const tier = await TicketType.findById(ticketTypeId);
+    if (!tier) {
+      return res.status(404).json({ message: "Ticket type not found" });
+    }
+
+    const event = await Event.findById(tier.eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+    if (event.status === "cancelled") {
+      return res.status(400).json({ message: "This event is cancelled and cannot be booked" });
+    }
+    if (new Date(event.dateTime) < new Date()) {
+      return res.status(400).json({ message: "This event has already taken place" });
+    }
+
+    // Step 3: CAPACITY RULE — atomic check-and-decrease in ONE MongoDB operation.
+    // Only succeeds if remainingQuantity >= quantity, so simultaneous requests
+    // for the last tickets can never oversell.
+    const updatedTier = await TicketType.findOneAndUpdate(
+      { _id: ticketTypeId, remainingQuantity: { $gte: quantity } },
+      { $inc: { remainingQuantity: -quantity } },
+      { new: true }
+    );
+
+    if (!updatedTier) {
+      const latestTier = await TicketType.findById(ticketTypeId);
+      const left = latestTier ? latestTier.remainingQuantity : 0;
+      const msg = left === 0 ? "Sold out!" : `Sold out: only ${left} ticket(s) left`;
+      return res.status(409).json({ message: msg, remainingQuantity: left });
+    }
+
+    // Step 4: Create the booking (Booking model auto-generates unique ticketCode)
+    try {
+      const booking = await Booking.create({
+        eventId: event._id,
+        ticketTypeId: tier._id,
+        attendeeId: req.user._id,
+        quantity,
+        totalPrice: tier.price * quantity,
+      });
+      res.status(201).json(booking);
+    } catch (createErr) {
+      // If saving the booking fails, return the reserved tickets back to availability
+      await TicketType.updateOne(
+        { _id: ticketTypeId },
+        { $inc: { remainingQuantity: quantity } }
+      );
+      throw createErr;
+    }
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// =========================================================
+// Member D: PATCH /api/bookings/:id/cancel (Cancel booking + Restore seats)
+// =========================================================
+router.patch("/:id/cancel", authenticate, requireRole("attendee"), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid booking id" });
+    }
+
+    // Atomic update: only cancels if it belongs to this attendee AND is still "confirmed"
+    // (prevents double-cancelling and prevents cancelling a checked-in ticket)
+    const booking = await Booking.findOneAndUpdate(
+      { _id: req.params.id, attendeeId: req.user._id, status: "confirmed" },
+      { status: "cancelled" },
+      { new: true }
+    );
+
+    if (!booking) {
+      return res.status(400).json({ message: "Booking not found or cannot be cancelled" });
+    }
+
+    // Return the tickets back to remainingQuantity
+    await TicketType.updateOne(
+      { _id: booking.ticketTypeId },
+      { $inc: { remainingQuantity: booking.quantity } }
+    );
+
+    res.json(booking);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 // Member E: PATCH /api/bookings/:id/check-in (mark ticket as checked_in once)
 router.patch("/:id/check-in", authenticate, requireRole("organizer"), async (req, res) => {
   try {

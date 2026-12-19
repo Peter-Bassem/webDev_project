@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "Event Ticketing — Member D (Bookings API)",
+    "description": "Postman collection for Member D's booking, capacity rule, and cancellation endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "ticketTypeId", "value": "PASTE_TICKET_TYPE_ID" },
+    { "key": "bookingId", "value": "PASTE_BOOKING_ID" }
+  ],
+  "item": [
+    {
+      "name": "0. Dev Login (Get Attendee Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('token', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"attendee\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/dev-login"
+      }
+    },
+    {
+      "name": "1. Book Tickets (POST /api/bookings)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const json = pm.response.json();",
+              "  if (json._id) pm.collectionVariables.set('bookingId', json._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"quantity\": 1\n}"
+        },
+        "url": "{{baseUrl}}/bookings"
+      }
+    },
+    {
+      "name": "2. My Bookings (GET /api/bookings/mine)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/bookings/mine"
+      }
+    },
+    {
+      "name": "3. Cancel Booking (PATCH /api/bookings/:id/cancel)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel"
+      }
+    }
+  ]
+}
