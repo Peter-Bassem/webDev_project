@@ -1,4 +1,5 @@
-const express = require("express");
+﻿const express = require("express");
+const mongoose = require("mongoose");
 const Event = require("../models/Event");
 const TicketType = require("../models/TicketType");
 const Comment = require("../models/Comment");
@@ -6,17 +7,27 @@ const { authenticate, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 router.get("/", async (req, res) => {
   try {
     const { search, category, date } = req.query;
-    const filter = { status: "active" };
-    if (search) filter.title = { $regex: search, $options: "i" };
-    if (category && category !== "All") filter.category = category;
-    if (date) {
-      const start = new Date(date);
-      const end = new Date(date);
-      end.setDate(end.getDate() + 1);
-      filter.dateTime = { $gte: start, $lt: end };
+    const now = new Date();
+    const filter = { status: "active", dateTime: { $gte: now } };
+
+    if (typeof search === "string" && search.trim()) {
+      filter.title = { $regex: escapeRegex(search.trim()), $options: "i" };
+    }
+    if (typeof category === "string" && category && category !== "All") {
+      filter.category = category;
+    }
+    if (typeof date === "string" && date) {
+      const start = new Date(`${date}T00:00:00`);
+      if (!isNaN(start.getTime())) {
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+        filter.dateTime = { $gte: start > now ? start : now, $lt: end };
+      }
     }
 
     const events = await Event.find(filter).populate("organizerId", "name email").sort({ dateTime: 1 }).lean();
@@ -50,6 +61,9 @@ router.get("/mine", authenticate, requireRole("organizer"), async (req, res) => 
 
 router.get("/:id", async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: "Event not found" });
+    }
     const event = await Event.findById(req.params.id).populate("organizerId", "name email").lean();
     if (!event) return res.status(404).json({ message: "Event not found" });
 
