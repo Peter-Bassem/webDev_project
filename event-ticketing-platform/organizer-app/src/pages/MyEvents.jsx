@@ -31,8 +31,8 @@ export default function MyEvents() {
               {new Date(ev.dateTime).toLocaleString()} • {ev.venue} • {ev.category}
             </p>
             <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.85rem" }}>
-              <Link to={`/events/${ev._id}/edit`} className="btn btn-secondary">Edit / Cancel (Member B)</Link>
-              <Link to={`/events/${ev._id}/attendees`} className="btn">Attendees & Check-In (Member E)</Link>
+              <Link to={`/events/${ev._id}/edit`} className="btn btn-secondary">Edit / Cancel Event</Link>
+              <Link to={`/events/${ev._id}/attendees`} className="btn">Attendees &amp; QR Check-In</Link>
             </div>
           </div>
         ))

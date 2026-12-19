@@ -205,6 +205,29 @@
   font-size: 0.88rem;
 }
 
+.qr-box {
+  display: inline-block;
+  background: #ffffff;
+  padding: 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 0.75rem;
+}
+
+.booking-actions-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.qr-box-small {
+  background: #ffffff;
+  padding: 0.35rem;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
 /* ---------- My Bookings Page ---------- */
 .my-bookings-header {
   display: flex;

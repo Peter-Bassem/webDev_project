@@ -31,6 +31,8 @@ export default function EventDetails() {
   const [text, setText] = useState("");
   const [posting, setPosting] = useState(false);
   const [formError, setFormError] = useState("");
+  const [aiSummary, setAiSummary] = useState("");
+  const [summarizing, setSummarizing] = useState(false);
 
   const loadEvent = useCallback(() => {
     return api
@@ -66,6 +68,18 @@ export default function EventDetails() {
       setFormError(err.response?.data?.message || "Could not post your review.");
     } finally {
       setPosting(false);
+    }
+  };
+
+  const handleSummarizeComments = async () => {
+    setSummarizing(true);
+    try {
+      const { data } = await api.post(`/ai/events/${id}/summarize-comments`);
+      setAiSummary(data.summary);
+    } catch {
+      setAiSummary("Could not generate comment summary at this time.");
+    } finally {
+      setSummarizing(false);
     }
   };
 
@@ -141,7 +155,27 @@ export default function EventDetails() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginBottom: "0.35rem" }}>Attendee Reviews ({comments.length})</h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.35rem" }}>
+          <h3>Attendee Reviews ({comments.length})</h3>
+          <button className="btn btn-ai" type="button" onClick={handleSummarizeComments} disabled={summarizing}>
+            {summarizing ? "Summarizing..." : "✨ AI Summarize Comments"}
+          </button>
+        </div>
+
+        {aiSummary && (
+          <div
+            style={{
+              background: "#eef2ff",
+              borderLeft: "4px solid #6366f1",
+              padding: "0.85rem 1rem",
+              borderRadius: "6px",
+              margin: "0.75rem 0 1rem",
+              fontSize: "0.92rem",
+            }}
+          >
+            <strong>AI Review Summary:</strong> {aiSummary}
+          </div>
+        )}
         <p style={{ marginBottom: "1rem", color: "#475569" }}>
           {comments.length > 0 ? (
             <>

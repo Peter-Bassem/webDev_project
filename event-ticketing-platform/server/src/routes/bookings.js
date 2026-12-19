@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
@@ -145,6 +145,51 @@ router.patch("/:id/cancel", authenticate, requireRole("attendee"), async (req, r
     res.status(500).json({ message: err.message });
   }
 });
+// =========================================================
+// Bonus: PATCH /api/bookings/check-in-code (QR-Code Check-In)
+// Body: { eventId, ticketCode }
+// Looks up a booking by scanned QR ticketCode and atomically
+// checks it in (prevents double check-in).
+// =========================================================
+router.patch("/check-in-code", authenticate, requireRole("organizer"), async (req, res) => {
+  try {
+    const { eventId } = req.body;
+    const ticketCode = typeof req.body.ticketCode === "string" ? req.body.ticketCode.trim().toUpperCase() : "";
+
+    if (!mongoose.isValidObjectId(eventId) || !ticketCode) {
+      return res.status(400).json({ message: "Valid eventId and ticketCode are required" });
+    }
+
+    const event = await Event.findById(eventId).select("organizerId");
+    if (!event) return res.status(404).json({ message: "Event not found" });
+    if (String(event.organizerId) !== String(req.user._id)) {
+      return res.status(403).json({ message: "You can only check in attendees for your own events" });
+    }
+
+    const booking = await Booking.findOne({ eventId, ticketCode });
+    if (!booking) return res.status(404).json({ message: `No booking found with code ${ticketCode} for this event` });
+    if (booking.status === "cancelled") {
+      return res.status(400).json({ message: "Cannot check in a cancelled booking" });
+    }
+    if (booking.status === "checked_in") {
+      return res.status(409).json({ message: "Ticket already checked in" });
+    }
+
+    const updated = await Booking.findOneAndUpdate(
+      { _id: booking._id, status: "confirmed" },
+      { $set: { status: "checked_in", checkedInAt: new Date() } },
+      { new: true }
+    )
+      .populate("attendeeId", "name email")
+      .populate("ticketTypeId", "name price");
+
+    if (!updated) return res.status(409).json({ message: "Ticket already checked in" });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Member E: PATCH /api/bookings/:id/check-in (mark ticket as checked_in once)
 router.patch("/:id/check-in", authenticate, requireRole("organizer"), async (req, res) => {
   try {

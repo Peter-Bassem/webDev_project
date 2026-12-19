@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "../styles/bookings.css";
@@ -380,6 +381,9 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
             Save your unique ticket code for check-in at the event:
           </p>
           <div className="ticket-code-badge">{createdBooking.ticketCode}</div>
+          <div className="qr-box">
+            <QRCodeSVG value={createdBooking.ticketCode} size={120} />
+          </div>
 
           <div className="btn-row btn-row-center">
             <Link to="/my-bookings" className="btn">

@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "Event Ticketing Platform — Complete Team API Collection",
+    "description": "Full Postman collection for Auth, Events, Bookings (Capacity Rule + Cancel + QR Check-In), Comments, Flags, and AI Summary.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "attendeeToken", "value": "" },
+    { "key": "organizerToken", "value": "" },
+    { "key": "eventId", "value": "" },
+    { "key": "ticketTypeId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "ticketCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth (Member A)",
+      "item": [
+        {
+          "name": "Dev Login — Attendee",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const d = pm.response.json(); if (d.token) pm.collectionVariables.set('attendeeToken', d.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"attendee\"\n}" },
+            "url": "{{baseUrl}}/auth/dev-login"
+          }
+        },
+        {
+          "name": "Dev Login — Organizer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const d = pm.response.json(); if (d.token) pm.collectionVariables.set('organizerToken', d.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"organizer\"\n}" },
+            "url": "{{baseUrl}}/auth/dev-login"
+          }
+        },
+        {
+          "name": "Register Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"newuser@test.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"attendee\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"john@attendee.com\",\n  \"password\": \"Password123!\",\n  \"expectedRole\": \"attendee\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Events (Members B & C)",
+      "item": [
+        {
+          "name": "List Upcoming Events (Search & Filter)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const list = pm.response.json(); if (Array.isArray(list) && list.length > 0) { pm.collectionVariables.set('eventId', list[0]._id); if (list[0].ticketTypes?.length) pm.collectionVariables.set('ticketTypeId', list[0].ticketTypes[0]._id); }"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/events?category=All" }
+        },
+        {
+          "name": "Get Event Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/events/{{eventId}}" }
+        },
+        {
+          "name": "Create Event + Ticket Types (Organizer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Campus Tech Night\",\n  \"description\": \"Lightning talks and demos.\",\n  \"category\": \"Tech\",\n  \"dateTime\": \"2027-01-15T18:00:00.000Z\",\n  \"venue\": \"Engineering Hall\",\n  \"ticketTypes\": [\n    { \"name\": \"General\", \"price\": 15, \"totalQuantity\": 50 },\n    { \"name\": \"VIP\", \"price\": 40, \"totalQuantity\": 10 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/events"
+          }
+        },
+        {
+          "name": "Edit or Cancel Event (Organizer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"venue\": \"Main Auditorium\"\n}" },
+            "url": "{{baseUrl}}/events/{{eventId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bookings & Check-In (Members D & E)",
+      "item": [
+        {
+          "name": "Book Tickets — Atomic Capacity Rule (Attendee)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) { const b = pm.response.json(); pm.collectionVariables.set('bookingId', b._id); pm.collectionVariables.set('ticketCode', b.ticketCode); }"] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{attendeeToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"quantity\": 1\n}" },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "My Bookings (Attendee)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{attendeeToken}}" }],
+            "url": "{{baseUrl}}/bookings/mine"
+          }
+        },
+        {
+          "name": "Cancel Booking — Restore Seats (Attendee)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{attendeeToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel"
+          }
+        },
+        {
+          "name": "Event Attendee List (Organizer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/bookings/event/{{eventId}}"
+          }
+        },
+        {
+          "name": "Check-In by Booking ID (Organizer)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/check-in"
+          }
+        },
+        {
+          "name": "QR-Code Check-In by Ticket Code (Organizer Bonus)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"ticketCode\": \"{{ticketCode}}\"\n}" },
+            "url": "{{baseUrl}}/bookings/check-in-code"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Comments, AI Summary & Flags (Members A, C, E)",
+      "item": [
+        {
+          "name": "Add Comment & Rating (Attendee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{attendeeToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"text\": \"Awesome event and super smooth booking!\"\n}" },
+            "url": "{{baseUrl}}/comments/{{eventId}}"
+          }
+        },
+        {
+          "name": "AI Summarize Event Comments (10% Requirement)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/ai/events/{{eventId}}/summarize-comments" }
+        },
+        {
+          "name": "Flag Organizer or Attendee",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{attendeeToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"reason\": \"Event details were misrepresented\"\n}" },
+            "url": "{{baseUrl}}/flags"
+          }
+        },
+        {
+          "name": "List Flags on My Events (Organizer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/flags?targetRole=attendee"
+          }
+        }
+      ]
+    }
+  ]
+}

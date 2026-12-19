@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Html5QrcodeScanner } from "html5-qrcode";
 import api from "../services/api";
 
 const statusColors = {
@@ -18,6 +19,8 @@ export default function EventAttendees() {
   const [busyId, setBusyId] = useState(null);
   const [flaggingId, setFlaggingId] = useState(null);
   const [flagReason, setFlagReason] = useState("Did not show up to the event without cancelling.");
+  const [codeInput, setCodeInput] = useState("");
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const loadBookings = async () => {
     try {
@@ -34,6 +37,39 @@ export default function EventAttendees() {
     api.get(`/events/${id}`).then((res) => setEvent(res.data)).catch(() => {});
     loadBookings();
   }, [id]);
+
+  // Bonus: QR-Code Check-In by scanned or typed ticketCode
+  const handleCheckInByCode = async (rawCode) => {
+    const ticketCode = rawCode.trim().toUpperCase();
+    if (!ticketCode) return;
+    setError("");
+    setMessage("");
+    try {
+      const { data } = await api.patch("/bookings/check-in-code", { eventId: id, ticketCode });
+      setMessage(`QR Check-In success: ${data.attendeeId?.name} (${data.ticketCode})`);
+      setCodeInput("");
+      await loadBookings();
+    } catch (err) {
+      setError(err.response?.data?.message || "QR check-in failed");
+    }
+  };
+
+  // Start/stop camera QR scanner when toggled
+  useEffect(() => {
+    if (!scannerOpen) return;
+    const scanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: 220 }, false);
+    scanner.render(
+      (decodedText) => {
+        scanner.clear().catch(() => {});
+        setScannerOpen(false);
+        handleCheckInByCode(decodedText);
+      },
+      () => {}
+    );
+    return () => {
+      scanner.clear().catch(() => {});
+    };
+  }, [scannerOpen, id]);
 
   const handleCheckIn = async (booking) => {
     setBusyId(booking._id);
@@ -93,6 +129,47 @@ export default function EventAttendees() {
           <span>Bookings: <strong>{bookings.length}</strong></span>
           <span>Active tickets: <strong>{ticketCount}</strong></span>
           <span>Checked in: <strong>{checkedIn.length}</strong> / {activeBookings.length}</span>
+        </div>
+
+        {/* Bonus: QR-Code & Ticket Code Check-In */}
+        <div
+          style={{
+            background: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            borderRadius: "8px",
+            padding: "0.9rem 1rem",
+            marginBottom: "1rem",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
+            <input
+              type="text"
+              placeholder="Enter or scan ticket code (e.g. TKT-TECH1001)"
+              value={codeInput}
+              onChange={(e) => setCodeInput(e.target.value)}
+              style={{
+                flex: "1 1 240px",
+                padding: "0.55rem 0.75rem",
+                border: "1px solid #cbd5e1",
+                borderRadius: "6px",
+              }}
+            />
+            <button
+              type="button"
+              className="btn"
+              onClick={() => handleCheckInByCode(codeInput)}
+            >
+              Check In Code
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setScannerOpen((prev) => !prev)}
+            >
+              {scannerOpen ? "Close Camera Scanner" : "📷 Scan QR Code"}
+            </button>
+          </div>
+          {scannerOpen && <div id="qr-reader" style={{ maxWidth: "360px", marginTop: "0.85rem" }} />}
         </div>
 
         {error && <div className="error-box">{error}</div>}

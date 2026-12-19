@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import api from "../services/api";
 import "../styles/bookings.css";
 
@@ -130,14 +131,19 @@ export default function MyBookings() {
                 </div>
 
                 {booking.status === "confirmed" && (
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    disabled={cancellingId === booking._id}
-                    onClick={() => handleCancelBooking(booking._id)}
-                  >
-                    {cancellingId === booking._id ? "Cancelling..." : "Cancel Booking"}
-                  </button>
+                  <div className="booking-actions-right">
+                    <div className="qr-box-small">
+                      <QRCodeSVG value={booking.ticketCode} size={78} />
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={cancellingId === booking._id}
+                      onClick={() => handleCancelBooking(booking._id)}
+                    >
+                      {cancellingId === booking._id ? "Cancelling..." : "Cancel Booking"}
+                    </button>
+                  </div>
                 )}
               </div>
             );
