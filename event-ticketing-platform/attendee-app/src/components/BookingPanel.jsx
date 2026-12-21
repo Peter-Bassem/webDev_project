@@ -39,9 +39,20 @@ function isValidExpiry(inputText) {
   return endOfMonth > new Date();
 }
 
+// Simple helper: keeps up to 16 digits, in groups of 4 (4148 1458 4384 8646)
+function formatCardNumber(inputText) {
+  const digits = inputText.replace(/[^0-9]/g, "").slice(0, 16);
+  return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+}
+
 // Simple helper: keeps only digits and adds the "/" after the month (0828 -> 08/28)
 function formatExpiry(inputText) {
-  const digits = inputText.replace(/[^0-9]/g, "").slice(0, 4);
+  let digits = inputText.replace(/[^0-9]/g, "");
+  // A first digit of 2-9 can only be a one-digit month, so "4" becomes "04"
+  if (digits[0] > "1") digits = "0" + digits;
+  // Months stop at 12, so "13" becomes "01" + "3"
+  if (Number(digits.slice(0, 2)) > 12) digits = "0" + digits;
+  digits = digits.slice(0, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
@@ -357,7 +368,7 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
               inputMode="numeric"
               onChange={(e) => {
                 checkDigits("number", e.target.value);
-                setCardNumber(e.target.value.replace(/[^0-9 ]/g, ""));
+                setCardNumber(formatCardNumber(e.target.value));
               }}
               required
             />
