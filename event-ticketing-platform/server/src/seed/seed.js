@@ -54,6 +54,7 @@ const seed = async () => {
     marathon,
     productSummit,
     artExpo,
+    novemberFest,
     cancelledFest,
   ] = await Event.create([
     {
@@ -156,6 +157,17 @@ const seed = async () => {
       status: "active",
     },
     {
+      organizerId: sarah._id,
+      title: "Cairo Autumn Film & Indie Music Festival",
+      description:
+        "Outdoor indie cinema screenings, director Q&As, and live acoustic sets under the November night sky.",
+      category: "Arts",
+      dateTime: new Date("2027-11-15T18:00:00.000Z"),
+      venue: "Al-Azhar Park Amphitheater",
+      imageUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=900",
+      status: "active",
+    },
+    {
       organizerId: marcus._id,
       title: "Red Sea Indie Rock Weekender",
       description: "Three-day coastal music showcase (Cancelled due to venue permit rescheduling).",
@@ -203,6 +215,8 @@ const seed = async () => {
     { eventId: productSummit._id, name: "Full Conference Pass", price: 60, totalQuantity: 90, remainingQuantity: 88 },
     { eventId: artExpo._id, name: "Student Free Entry", price: 0, totalQuantity: 50, remainingQuantity: 50 },
     { eventId: artExpo._id, name: "Timed Entry Ticket", price: 15, totalQuantity: 80, remainingQuantity: 80 },
+    { eventId: novemberFest._id, name: "Festival Day Pass", price: 35, totalQuantity: 120, remainingQuantity: 120 },
+    { eventId: novemberFest._id, name: "VIP Lounge Pass", price: 90, totalQuantity: 20, remainingQuantity: 20 },
     { eventId: cancelledFest._id, name: "Weekend Pass", price: 60, totalQuantity: 200, remainingQuantity: 200 },
   ]);
 
