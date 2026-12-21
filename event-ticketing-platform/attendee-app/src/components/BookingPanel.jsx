@@ -27,6 +27,25 @@ function isValidCardNumber(inputText) {
   return true;
 }
 
+// Simple helper: checks expiry is MM/YY with a real month and is not in the past
+function isValidExpiry(inputText) {
+  if (!/^\d{2}\/\d{2}$/.test(inputText)) return false;
+  const month = Number(inputText.slice(0, 2));
+  const year = 2000 + Number(inputText.slice(3, 5));
+  if (month < 1 || month > 12) return false;
+
+  // A card is valid until the last day of its expiry month
+  const endOfMonth = new Date(year, month, 1);
+  return endOfMonth > new Date();
+}
+
+// Simple helper: keeps only digits and adds the "/" after the month (0828 -> 08/28)
+function formatExpiry(inputText) {
+  const digits = inputText.replace(/[^0-9]/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+}
+
 function formatPrice(amount) {
   if (amount === 0) return "Free";
   return `$${amount}`;
@@ -45,6 +64,7 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
+  const [digitHint, setDigitHint] = useState(""); // which card field got a letter typed in
 
   // Request feedback state
   const [submitting, setSubmitting] = useState(false);
@@ -109,6 +129,14 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
       setError("Please enter a 16-digit card number (any 16 digits work for simulated checkout).");
       return;
     }
+    if (!isValidExpiry(cardExpiry)) {
+      setError("Please enter a valid expiry date (MM/YY) that is not in the past.");
+      return;
+    }
+    if (!/^\d{3}$/.test(cardCvv)) {
+      setError("Please enter a 3-digit CVV.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -135,6 +163,11 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
   }
 
   // Reset form so the user can book another ticket
+  // Shows a "Numbers only" hint under a card field when a letter is typed
+  function checkDigits(field, inputText) {
+    setDigitHint(/[^0-9 /]/.test(inputText) ? field : "");
+  }
+
   function handleBookMore() {
     setCreatedBooking(null);
     setQuantity(1);
@@ -321,9 +354,14 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
               placeholder="1234 5678 9012 3456"
               maxLength={19}
               value={cardNumber}
-              onChange={(e) => setCardNumber(e.target.value)}
+              inputMode="numeric"
+              onChange={(e) => {
+                checkDigits("number", e.target.value);
+                setCardNumber(e.target.value.replace(/[^0-9 ]/g, ""));
+              }}
               required
             />
+            {digitHint === "number" && <small className="field-hint">Numbers only</small>}
           </div>
 
           <div className="checkout-grid-2">
@@ -335,8 +373,14 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
                 placeholder="08/28"
                 maxLength={5}
                 value={cardExpiry}
-                onChange={(e) => setCardExpiry(e.target.value)}
+                inputMode="numeric"
+                onChange={(e) => {
+                  checkDigits("expiry", e.target.value);
+                  setCardExpiry(formatExpiry(e.target.value));
+                }}
+                required
               />
+              {digitHint === "expiry" && <small className="field-hint">Numbers only</small>}
             </div>
 
             <div className="form-group">
@@ -345,10 +389,16 @@ export default function BookingPanel({ event, ticketTypes = [], onBookingSuccess
                 id="sim-card-cvv"
                 type="text"
                 placeholder="123"
-                maxLength={4}
+                maxLength={3}
                 value={cardCvv}
-                onChange={(e) => setCardCvv(e.target.value)}
+                inputMode="numeric"
+                onChange={(e) => {
+                  checkDigits("cvv", e.target.value);
+                  setCardCvv(e.target.value.replace(/[^0-9]/g, ""));
+                }}
+                required
               />
+              {digitHint === "cvv" && <small className="field-hint">Numbers only</small>}
             </div>
           </div>
 

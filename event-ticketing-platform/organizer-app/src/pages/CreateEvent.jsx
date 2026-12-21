@@ -1,27 +1,67 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 const CATEGORIES = ["Music", "Tech", "Sports", "Arts", "Business", "Other"];
 
+const pad = (n) => String(n).padStart(2, "0");
+const nowLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+// Unfinished event form is kept in the browser so it is not lost when leaving the page
+const DRAFT_KEY = "createEventDraft";
+const DEFAULT_TIERS = [{ name: "General Admission", price: 25, totalQuantity: 100 }];
+
+function loadDraft() {
+  try {
+    return JSON.parse(localStorage.getItem(DRAFT_KEY));
+  } catch {
+    return null;
+  }
+}
+
 export default function CreateEvent() {
   const navigate = useNavigate();
+  const [draft] = useState(loadDraft);
+  const [draftRestored, setDraftRestored] = useState(Boolean(draft));
 
   // Event details
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("Tech");
-  const [dateTime, setDateTime] = useState("");
-  const [venue, setVenue] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [title, setTitle] = useState(draft?.title || "");
+  const [description, setDescription] = useState(draft?.description || "");
+  const [category, setCategory] = useState(draft?.category || "Tech");
+  const [dateTime, setDateTime] = useState(draft?.dateTime || "");
+  const [venue, setVenue] = useState(draft?.venue || "");
+  const [timeMissing, setTimeMissing] = useState(false); // date picked but no time yet
+  const [imageUrl, setImageUrl] = useState(draft?.imageUrl || "");
 
   // Ticket tiers (e.g. General, VIP)
-  const [ticketTypes, setTicketTypes] = useState([
-    { name: "General Admission", price: 25, totalQuantity: 100 },
-  ]);
+  const [ticketTypes, setTicketTypes] = useState(draft?.ticketTypes || DEFAULT_TIERS);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  // Save the draft on every change (only once something has been typed)
+  useEffect(() => {
+    if (!title && !description && !dateTime && !venue && !imageUrl) return;
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ title, description, category, dateTime, venue, imageUrl, ticketTypes })
+    );
+  }, [title, description, category, dateTime, venue, imageUrl, ticketTypes]);
+
+  function discardDraft() {
+    localStorage.removeItem(DRAFT_KEY);
+    setTitle("");
+    setDescription("");
+    setCategory("Tech");
+    setDateTime("");
+    setVenue("");
+    setImageUrl("");
+    setTicketTypes(DEFAULT_TIERS);
+    setDraftRestored(false);
+  }
 
   function updateTier(index, field, value) {
     const copy = [...ticketTypes];
@@ -65,6 +105,7 @@ export default function CreateEvent() {
           totalQuantity: Number(t.totalQuantity),
         })),
       });
+      localStorage.removeItem(DRAFT_KEY);
       navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Could not create event.");
@@ -73,11 +114,22 @@ export default function CreateEvent() {
     }
   }
 
+  // Shows a hint under Date & Time when a past date is picked
+  const isPastDate = dateTime && new Date(dateTime) <= new Date();
+
   return (
     <div className="container" style={{ maxWidth: "720px" }}>
       <div className="card">
         <Link to="/" style={{ color: "#2563eb", fontSize: "0.9rem" }}>← Back to My Events</Link>
         <h2 style={{ margin: "0.5rem 0 1rem" }}>Create New Event</h2>
+        {draftRestored && (
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#eff6ff", color: "#1e40af", padding: "0.6rem 0.75rem", borderRadius: "6px", marginBottom: "1rem", fontSize: "0.9rem" }}>
+            <span>Draft restored from your last visit.</span>
+            <button type="button" className="btn btn-secondary" style={{ padding: "0.3rem 0.75rem" }} onClick={discardDraft}>
+              Discard draft
+            </button>
+          </div>
+        )}
         {error && <div className="error-box">{error}</div>}
 
         <form onSubmit={handleSubmit}>
@@ -102,7 +154,9 @@ export default function CreateEvent() {
             </div>
             <div className="form-group">
               <label>Date &amp; Time</label>
-              <input type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)} required />
+              <input type="datetime-local" min={nowLocal()} value={dateTime} onBlur={(e) => setTimeMissing(e.target.validity.badInput)} onChange={(e) => { setTimeMissing(false); setDateTime(e.target.value); }} required />
+              {timeMissing && <small className="field-hint">Please pick a time too (hour, minutes and AM/PM)</small>}
+              {isPastDate && <small className="field-hint">Please pick a future date and time</small>}
             </div>
           </div>
 

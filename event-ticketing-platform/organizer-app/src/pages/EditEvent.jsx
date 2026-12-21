@@ -20,6 +20,7 @@ export default function EditEvent() {
   const [category, setCategory] = useState("Other");
   const [dateTime, setDateTime] = useState("");
   const [venue, setVenue] = useState("");
+  const [timeMissing, setTimeMissing] = useState(false); // date picked but no time yet
   const [imageUrl, setImageUrl] = useState("");
   const [status, setStatus] = useState("active");
 
@@ -82,6 +83,9 @@ export default function EditEvent() {
     }
   }
 
+  // Shows a hint under Date & Time when a past date is picked
+  const isPastDate = dateTime && new Date(dateTime) <= new Date();
+
   if (loading) return <div className="container">Loading event...</div>;
 
   return (
@@ -117,7 +121,9 @@ export default function EditEvent() {
             </div>
             <div className="form-group">
               <label>Date &amp; Time</label>
-              <input type="datetime-local" value={dateTime} onChange={(e) => setDateTime(e.target.value)} required />
+              <input type="datetime-local" min={toDatetimeLocalValue(new Date().toISOString())} value={dateTime} onBlur={(e) => setTimeMissing(e.target.validity.badInput)} onChange={(e) => { setTimeMissing(false); setDateTime(e.target.value); }} required />
+              {timeMissing && <small className="field-hint">Please pick a time too (hour, minutes and AM/PM)</small>}
+              {isPastDate && <small className="field-hint">Please pick a future date and time</small>}
             </div>
           </div>
 

@@ -328,3 +328,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* "Numbers only" hint under card fields */
+.field-hint {
+  display: block;
+  margin-top: 0.3rem;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
