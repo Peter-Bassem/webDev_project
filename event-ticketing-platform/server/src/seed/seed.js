@@ -162,7 +162,7 @@ const seed = async () => {
       description:
         "Outdoor indie cinema screenings, director Q&As, and live acoustic sets under the November night sky.",
       category: "Arts",
-      dateTime: new Date("2027-11-15T18:00:00.000Z"),
+      dateTime: new Date("2026-11-15T18:00:00.000Z"),
       venue: "Al-Azhar Park Amphitheater",
       imageUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=900",
       status: "active",
