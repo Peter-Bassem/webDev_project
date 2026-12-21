@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,11 +15,14 @@ export default function Register() {
     setError("");
     try {
       await register(name, email, password);
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     }
   };
+
+  // Already logged in (e.g. pressed Back) -> go to the home page instead
+  if (user) return <Navigate to="/" replace />;
 
   return (
     <div className="container" style={{ maxWidth: "440px" }}>

@@ -16,7 +16,8 @@ router.get("/", async (req, res) => {
     const filter = { status: "active", dateTime: { $gte: now } };
 
     if (typeof search === "string" && search.trim()) {
-      filter.title = { $regex: escapeRegex(search.trim()), $options: "i" };
+      // \b = match at the start of a word, so "art" finds "Arts" but not "Startup"
+      filter.title = { $regex: "\\b" + escapeRegex(search.trim()), $options: "i" };
     }
     if (typeof category === "string" && category && category !== "All") {
       filter.category = category;
@@ -84,6 +85,9 @@ router.get("/:id", async (req, res) => {
 router.post("/", authenticate, requireRole("organizer"), async (req, res) => {
   try {
     const { title, description, category, dateTime, venue, imageUrl, ticketTypes } = req.body;
+    if (dateTime && new Date(dateTime) <= new Date()) {
+      return res.status(400).json({ message: "Event date and time must be in the future" });
+    }
     const event = await Event.create({
       organizerId: req.user._id,
       title,
@@ -114,6 +118,13 @@ router.post("/", authenticate, requireRole("organizer"), async (req, res) => {
 
 router.patch("/:id", authenticate, requireRole("organizer"), async (req, res) => {
   try {
+    if (req.body.dateTime && new Date(req.body.dateTime) <= new Date()) {
+      return res.status(400).json({ message: "Event date and time must be in the future" });
+    }
+    // Image URL cleared on edit -> use the picture for the event's category
+    if (req.body.imageUrl === "") {
+      req.body.imageUrl = Event.categoryImage(req.body.category);
+    }
     const event = await Event.findOneAndUpdate(
       { _id: req.params.id, organizerId: req.user._id },
       req.body,

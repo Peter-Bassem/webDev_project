@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
-  const { login, enableDevBypass } = useAuth();
+  const { login, enableDevBypass, user } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("sarah@events.com");
   const [password, setPassword] = useState("Password123!");
@@ -14,11 +14,14 @@ export default function Login() {
     setError("");
     try {
       await login(email, password);
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     }
   };
+
+  // Already logged in (e.g. pressed Back) -> go to the home page instead
+  if (user) return <Navigate to="/" replace />;
 
   return (
     <div className="container" style={{ maxWidth: "440px" }}>
@@ -42,7 +45,7 @@ export default function Login() {
           style={{ width: "100%", marginTop: "0.75rem" }}
           onClick={async () => {
             await enableDevBypass();
-            navigate("/");
+            navigate("/", { replace: true });
           }}
         >
           Quick Dev Bypass Login
